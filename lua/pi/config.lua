@@ -33,6 +33,13 @@ M.defaults = {
   skills = true,
   extensions = true,
   session = false,
+  -- UI backend: nil (auto: notify plugin if present, else float), "float",
+  -- or "statusline" (publishes status via vim.g.pi_status +
+  -- require("pi").statusline() instead of showing a floating window)
+  ui = nil,
+  -- Optional label shown before the statusline status during active runs
+  -- (e.g. status_label = "pi cloud"). nil = no label.
+  status_label = nil,
 }
 
 local values = vim.deepcopy(M.defaults)

@@ -130,9 +130,23 @@ local function render_float(session)
   end
 end
 
+local function render_statusline(session)
+  local message = status_line(session)
+  if message then
+    local label = require("pi.config").get().status_label
+    if label and active_statuses[session.status] then
+      message = label .. " " .. message
+    end
+    vim.g.pi_status = message
+    pcall(vim.cmd, "redrawstatus")
+  end
+end
+
 local function render(session)
   if session.ui_backend == "notify" then
     render_notify(session)
+  elseif session.ui_backend == "statusline" then
+    render_statusline(session)
   else
     render_float(session)
   end
@@ -192,8 +206,18 @@ local function open_float(session, focus)
   vim.wo[session.winnr].winfixbuf = true
 end
 
+-- ui config: nil = auto (notify plugin if present, else float),
+-- "float" forces the floating window, "statusline" publishes via
+-- vim.g.pi_status / require("pi").statusline()
 function M.open(session, focus)
-  session.ui_backend = has_rich_notify() and "notify" or "float"
+  local ui_mode = require("pi.config").get().ui
+  if ui_mode == "statusline" then
+    session.ui_backend = "statusline"
+  elseif ui_mode == "float" then
+    session.ui_backend = "float"
+  else
+    session.ui_backend = has_rich_notify() and "notify" or "float"
+  end
 
   if session.ui_backend == "float" then
     open_float(session, focus)
@@ -217,6 +241,19 @@ end
 
 function M.close(session)
   stop_timer(session)
+
+  if session.ui_backend == "statusline" then
+    vim.g.pi_status = nil
+    pcall(vim.cmd, "redrawstatus")
+    if session.cancelled then
+      vim.notify("Pi cancelled", vim.log.levels.WARN)
+    elseif session.status == "error" then
+      vim.notify(session.last_error or "pi failed", vim.log.levels.ERROR)
+    end
+    session.winnr = nil
+    session.bufnr = nil
+    return
+  end
 
   if session.ui_backend == "float" then
     if is_session_window_valid(session) then

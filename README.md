@@ -148,7 +148,8 @@ vim.keymap.set("v", "<leader>ai", ":PiAskSelection<CR>", { desc = "Ask pi (selec
 ## Behavior
 
 - Runs asynchronously and keeps editing nonblocking.
-- Uses `nvim-notify` or `mini.notify` for status updates when available; otherwise falls back to a small floating status window.
+- Uses `nvim-notify` or `mini.notify` for status updates when available; otherwise falls back to a small floating status window. Set `ui = "statusline"` in the config to instead publish the status via `vim.g.pi_status` / `require("pi").statusline()`, embeddable in any statusline. `status_label` optionally prefixes that status (e.g. `status_label = "pi cloud"`).
+- `run()` accepts an `on_text(text)` callback that receives streamed assistant text deltas.
 - Reloads changed loaded buffers on success so pi's on-disk edits are reflected in Neovim.
 - Treats sent buffer/selection context as newer than disk, so unsaved Neovim changes are the source of truth for the agent.
 - Optionally includes Neovim diagnostics from LSPs/linters via `vim.diagnostic`.
@@ -158,6 +159,9 @@ vim.keymap.set("v", "<leader>ai", ":PiAskSelection<CR>", { desc = "Ask pi (selec
 ## API
 
 `pi.nvim` exposes `get_cmd()` and `run()` for programmatic use. See [this gist](https://gist.github.com/nhlmg93/49c1e5ec1e1df20b5050c770840cd7b2) for a minimal `:PiSearch` example built on `run()`.
+
+- `require("pi").statusline()` returns the active request status text (empty string when idle) for embedding in a statusline.
+- `run()` accepts an `on_text(text)` callback that is called with each streamed assistant text delta.
 
 ## License
 

@@ -144,6 +144,10 @@ local function reload_buffer_from_disk(bufnr, path)
     local ok = pcall(function()
         vim.api.nvim_buf_call(bufnr, function()
             local view = vim.api.nvim_get_current_buf() == bufnr and vim.fn.winsaveview() or nil
+            -- pi's write is the source of truth here: clear the modified flag so
+            -- the reload adopts the on-disk changes silently instead of prompting
+            -- (edit! already discards local changes without a prompt)
+            vim.bo[bufnr].modified = false
             vim.cmd("silent edit!")
             if view then
                 vim.fn.winrestview(view)
@@ -218,6 +222,7 @@ function M.run(opts)
     local cmd = opts.cmd or M.get_cmd()
     local skip_reload = opts.skip_reload
     local on_done = opts.on_done
+    local on_text = opts.on_text
 
     if active_session then
         vim.notify("pi is already running, please wait", vim.log.levels.WARN)
@@ -266,6 +271,10 @@ function M.run(opts)
             end
             if event.type == "thinking" then
                 set_status(session, "thinking")
+            elseif event.type == "text" then
+                if on_text then
+                    pcall(on_text, event.text)
+                end
             elseif event.type == "tool_start" then
                 session.active_tool = event.tool
                 set_status(session, "running_tool")
@@ -389,6 +398,12 @@ end
 
 function M.is_running()
     return active_session ~= nil
+end
+
+--- Returns the active request status text for embedding in a statusline
+--- (populated when `ui = "statusline"` is configured; empty when idle).
+function M.statusline()
+    return vim.g.pi_status or ""
 end
 
 function M._get_active_session()
