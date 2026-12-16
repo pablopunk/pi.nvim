@@ -110,6 +110,9 @@ function M.validate(opts)
   if opts.session ~= nil and type(opts.session) ~= "boolean" then
     error("pi.nvim: session must be a boolean")
   end
+  if opts.ui ~= nil and opts.ui ~= "float" and opts.ui ~= "statusline" then
+    error('pi.nvim: ui must be nil, "float" or "statusline"')
+  end
   if opts.thinking ~= nil then
     if type(opts.thinking) ~= "string" then
       error("pi.nvim: thinking must be a string")

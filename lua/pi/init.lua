@@ -273,7 +273,10 @@ function M.run(opts)
                 set_status(session, "thinking")
             elseif event.type == "text" then
                 if on_text then
-                    pcall(on_text, event.text)
+                    local ok, err = pcall(on_text, event.text)
+                    if not ok then
+                        vim.notify("pi on_text error: " .. tostring(err), vim.log.levels.ERROR)
+                    end
                 end
             elseif event.type == "tool_start" then
                 session.active_tool = event.tool
