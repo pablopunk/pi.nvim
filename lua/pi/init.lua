@@ -188,9 +188,11 @@ local function finish_session(session, status, opts)
         session.last_error = opts.error
         session_mod.push(session, opts.error)
         ui.update(session)
+        ui.finish_error(session)
         runner.finish(session)
     elseif status == "error" then
         ui.update(session)
+        ui.finish_error(session)
         runner.finish(session)
     else
         if session.on_done then

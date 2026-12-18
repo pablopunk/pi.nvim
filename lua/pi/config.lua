@@ -113,6 +113,9 @@ function M.validate(opts)
   if opts.ui ~= nil and opts.ui ~= "float" and opts.ui ~= "statusline" then
     error('pi.nvim: ui must be nil, "float" or "statusline"')
   end
+  if opts.status_label ~= nil and type(opts.status_label) ~= "string" then
+    error("pi.nvim: status_label must be a string")
+  end
   if opts.thinking ~= nil then
     if type(opts.thinking) ~= "string" then
       error("pi.nvim: thinking must be a string")

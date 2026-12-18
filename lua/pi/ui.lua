@@ -239,6 +239,14 @@ function M.update(session)
   render(session)
 end
 
+-- Statusline backend has no persistent widget to show the failure in, so clear
+-- vim.g.pi_status and notify instead of leaving the error in the statusline.
+function M.finish_error(session)
+  if session.ui_backend == "statusline" then
+    M.close(session)
+  end
+end
+
 function M.close(session)
   stop_timer(session)
 
