@@ -18,6 +18,9 @@ local function normalize(event)
     if delta and delta.type == "thinking_delta" then
       return { type = "thinking" }
     end
+    if delta and delta.type == "text_delta" then
+      return { type = "text", text = delta.delta or "" }
+    end
     if delta and delta.type == "error" then
       return { type = "error", message = delta.reason or "unknown error" }
     end

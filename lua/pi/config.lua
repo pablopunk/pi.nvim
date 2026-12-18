@@ -33,6 +33,13 @@ M.defaults = {
   skills = true,
   extensions = true,
   session = false,
+  -- UI backend: nil (auto: notify plugin if present, else float), "float",
+  -- or "statusline" (publishes status via vim.g.pi_status +
+  -- require("pi").statusline() instead of showing a floating window)
+  ui = nil,
+  -- Optional label shown before the statusline status during active runs
+  -- (e.g. status_label = "pi cloud"). nil = no label.
+  status_label = nil,
 }
 
 local values = vim.deepcopy(M.defaults)
@@ -102,6 +109,12 @@ function M.validate(opts)
   end
   if opts.session ~= nil and type(opts.session) ~= "boolean" then
     error("pi.nvim: session must be a boolean")
+  end
+  if opts.ui ~= nil and opts.ui ~= "float" and opts.ui ~= "statusline" then
+    error('pi.nvim: ui must be nil, "float" or "statusline"')
+  end
+  if opts.status_label ~= nil and type(opts.status_label) ~= "string" then
+    error("pi.nvim: status_label must be a string")
   end
   if opts.thinking ~= nil then
     if type(opts.thinking) ~= "string" then
